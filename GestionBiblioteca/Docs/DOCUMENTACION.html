@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gestión de Biblioteca — Documentación</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;line-height:1.6;margin:2rem;max-width:900px}
+  h1,h2{line-height:1.2}
+  h1{font-size:1.9rem;margin-top:0}
+  h2{font-size:1.25rem;margin-top:1.8rem}
+  .muted{color:#555}
+  code,kbd,pre{font-family:ui-monospace,SFMono-Regular,Consolas,Monaco,monospace;background:#f6f8fa;border-radius:6px;padding:.1em .3em}
+  pre{padding:1rem;overflow:auto}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #dee2e6;padding:.6rem .5rem;text-align:left;vertical-align:top}
+  th{background:#f1f3f5}
+  ul{margin-top:.4rem}
+  .footer{margin-top:2rem;font-size:.95rem;color:#666}
+</style>
+</head>
+<body>
+    <h1>Gestión de Biblioteca — Documentación del Proyecto</h1>
+    <p class="muted">Aplicación de escritorio en C# (WinForms)</p>
+
+    <h2>Resumen</h2>
+    <p>Esta aplicación de escritorio permite administrar libros, usuarios y préstamos mediante un CRUD completo. Incluye gráficos estadísticos (libros más prestados, usuarios más activos y resumen de préstamos), datos de prueba precargados y una interfaz dividida en tres pestañas: <em>Administrar Libros</em>, <em>Administrar Usuarios</em> y <em>Gestionar Préstamos</em>.</p>
+
+    <h2>Requisitos del Entorno</h2>
+    <ul>
+        <li><strong>Sistema operativo:</strong> Windows 10 o superior (x64 recomendado).</li>
+        <li><strong>IDE:</strong> Visual Studio 2022 (o más reciente) con la carga de trabajo “.NET Desktop Development”.</li>
+        <li><strong>Framework:</strong> .NET 8.0 (WinForms).</li>
+        <li><strong>Paquetes NuGet:</strong> <code>System.Windows.Forms.DataVisualization</code> (para los gráficos).</li>
+        <li><strong>Resolución recomendada:</strong> 1366×768 o superior.</li>
+        <li><strong>Permisos:</strong> El usuario debe poder abrir archivos PDF/HTML con el visor predeterminado.</li>
+    </ul>
+
+    <h2>Características Principales</h2>
+    <ul>
+        <li><strong>CRUD de Libros</strong>: alta, edición, eliminación y listado (ID, Título, Autor, Año).</li>
+        <li><strong>CRUD de Usuarios</strong>: alta, edición, eliminación y listado (ID, Nombre, Correo electrónico, Libros prestados).</li>
+        <li><strong>Gestión de Préstamos</strong>: creación de préstamos, devolución y listado de préstamos activos.</li>
+        <li><strong>Gráficos</strong>: Top Libros más prestados; Top Usuarios más activos; Resumen de préstamos (Activos vs Totales).</li>
+        <li><strong>Datos de prueba</strong> precargados al iniciar para facilitar demostraciones.</li>
+    </ul>
+
+    <h2>Arquitectura y Organización</h2>
+    <p>Estructura en carpetas simple: <em>Models</em>, <em>Services</em> y UI (formularios WinForms). La clase de negocio <code>BibliotecaService</code> mantiene listas en memoria, expone CRUD y consultas para estadísticas. La UI invoca estos métodos y refresca los <code>DataGridView</code> y <code>Chart</code>.</p>
+
+    <table>
+        <tr><th>Carpeta</th><th>Descripción</th></tr>
+        <tr><td>Models</td><td>POCOs: <code>Libro</code>, <code>Usuario</code>, <code>Prestamo</code>.</td></tr>
+        <tr><td>Services</td><td><code>BibliotecaService</code>: CRUD, préstamos, reportes y datos de prueba.</td></tr>
+        <tr><td>FormLibro / FormUsuario</td><td>Formularios de diálogo para alta/edición.</td></tr>
+        <tr><td>MainForm</td><td>Formulario principal con 3 pestañas y gráficos.</td></tr>
+    </table>
+
+    <h2>Modelos de Datos</h2>
+    <p><strong>Libro</strong>: <code>Id</code>, <code>Titulo</code>, <code>Autor</code>, <code>Año</code>.</p>
+    <p><strong>Usuario</strong>: <code>Id</code>, <code>Nombre</code>, <code>CorreoElectronico</code> (la UI calcula <em>LibrosPrestados</em> desde préstamos).</p>
+    <p><strong>Prestamo</strong>: <code>Id</code>, <code>LibroId</code>, <code>UsuarioId</code>, <code>FechaPrestamo</code>, <code>FechaDevolucion?</code> (null = activo).</p>
+
+    <h2>Aplicación de Principios de POO</h2>
+    <ul>
+        <li>
+            <strong>Encapsulamiento:</strong><br>
+            La lógica de negocio se concentra en la clase <code>BibliotecaService</code>, que mantiene y gestiona las listas de libros, usuarios y préstamos.
+            Los detalles internos (cómo se agregan, eliminan o actualizan datos) se ocultan, exponiendo únicamente métodos públicos que pueden ser utilizados por la interfaz de usuario.
+        </li>
+        <li>
+            <strong>Abstracción:</strong><br>
+            La interfaz gráfica (WinForms) no conoce los detalles de almacenamiento ni la implementación interna (listas en memoria, consultas LINQ, contadores).
+            Solo accede a los métodos públicos de <code>BibliotecaService</code> como <code>ObtenerTodosLosLibros</code>, <code>Prestar</code> o <code>Devolver</code>.
+            De este modo, se abstraen los detalles técnicos y se exponen únicamente operaciones relevantes para el dominio de la biblioteca.
+        </li>
+        <li>
+            <strong>Polimorfismo:</strong><br>
+            Los formularios de edición (<code>FormLibro</code>, <code>FormUsuario</code>) se reutilizan tanto para el alta como para la modificación de registros.
+            El mismo formulario se comporta de manera distinta según el contexto (agregar o editar), demostrando polimorfismo en la interfaz.
+        </li>
+        <li>
+            <strong>Herencia:</strong><br>
+            Los formularios (<code>MainForm</code>, <code>FormLibro</code>, <code>FormUsuario</code>) heredan de la clase base <code>Form</code> de WinForms,
+            aprovechando propiedades y métodos comunes (eventos, controles, diseño visual), y extendiéndolos con comportamiento propio para cada caso.
+        </li>
+    </ul>
+
+    <h2>Estructuras de Datos</h2>
+    <p>Uso de <code>List&lt;T&gt;</code> para almacenamiento en memoria, consultas LINQ para agregaciones y proyecciones a DTOs para poblar tablas y gráficos.</p>
+
+    <h2>Interfaz</h2>
+    <ul>
+        <li><em>Administrar Libros</em>: grid (ID, Título, Autor, Año), CRUD, gráfico Top Libros.</li>
+        <li><em>Administrar Usuarios</em>: grid (ID, Nombre, Correo, Libros prestados), CRUD, gráfico Activos vs Registrados.</li>
+        <li><em>Gestionar Préstamos</em>: combos Usuario/Libro y días, botones Prestar/Devolver, grid de activos, gráfico Activos vs Totales.</li>
+    </ul>
+
+    <h2>Ejecución</h2>
+    <ol>
+        <li>Abrir la solución en Visual Studio.</li>
+        <li>Compilar y ejecutar (F5). Se cargan datos de prueba.</li>
+        <li>El botón <em>Documentación</em> puede abrir este HTML o un PDF si está junto al <code>.exe</code>.</li>
+    </ol>
+
+    <h2>API de BibliotecaService (principal)</h2>
+    <ul>
+        <li><code>IEnumerable&lt;Libro&gt; ObtenerTodosLosLibros()</code></li>
+        <li><code>bool AgregarLibro(Libro), bool ActualizarLibro(Libro), bool EliminarLibro(int)</code></li>
+        <li><code>IEnumerable&lt;Usuario&gt; ObtenerTodosLosUsuarios()</code></li>
+        <li><code>bool AgregarUsuario(Usuario), bool ActualizarUsuario(Usuario), bool EliminarUsuario(int)</code></li>
+        <li><code>Prestamo Prestar(int libroId, int usuarioId, DateTime? fecha = null)</code></li>
+        <li><code>bool Devolver(int prestamoId)</code></li>
+        <li><code>IEnumerable&lt;Prestamo&gt; ObtenerPrestamosActivos()</code>, <code>IEnumerable&lt;Prestamo&gt; ObtenerTodosLosPrestamos()</code></li>
+        <li><code>IEnumerable&lt;LibroTop&gt; ObtenerLibrosMasPrestados(int top = 5)</code></li>
+        <li><code>IEnumerable&lt;UsuarioTop&gt; ObtenerUsuariosMasActivos(int top = 5)</code></li>
+        <li><code>int ContarUsuariosActivos()</code>, <code>int ContarUsuariosRegistrados()</code>, <code>int ContarPrestamosDeUsuario(int usuarioId)</code></li>
+    </ul>
+
+    <p class="footer">Fin del documento.</p>
+</body>
+</html>
